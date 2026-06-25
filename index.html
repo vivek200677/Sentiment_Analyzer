@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura | Advanced Sentiment & Emotion Intelligence Engine</title>
+  <meta name="description" content="A real-time, client-side natural language processing dashboard analyzing sentiment valence, text emotions, custom dictionaries, and batch text files.">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="index.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Header Hero Section -->
+    <header>
+      <div class="badge">
+        <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> NLP Client-Side Engine
+      </div>
+      <h1>Aura <span>Sentiment Intel</span></h1>
+      <p>Analyze the emotional currents of text in real-time. Review valence indicators, adjust lexical weights, record spoken speech, or parse document sheets in batch locally.</p>
+    </header>
+
+    <!-- Top Dashboard Section: Analyzer & Diagnosis -->
+    <div class="dashboard-grid">
+      
+      <!-- Left Panel: Content Analyzer -->
+      <section class="card glow-accent">
+        <h2 class="card-title">
+          <i data-lucide="message-square"></i> Real-time Text Analyzer
+          <span class="title-badge">Live Input</span>
+        </h2>
+        
+        <!-- Preset Demos -->
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: -0.25rem;">
+          <button class="btn btn-secondary" id="demo-pos-btn" type="button" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
+            <i data-lucide="smile" style="color:var(--color-pos); width:14px; height:14px;"></i> Try Positive Demo
+          </button>
+          <button class="btn btn-secondary" id="demo-neg-btn" type="button" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
+            <i data-lucide="frown" style="color:var(--color-neg); width:14px; height:14px;"></i> Try Negative Demo
+          </button>
+          <button class="btn btn-secondary" id="demo-neu-btn" type="button" style="padding: 0.4rem 0.85rem; font-size: 0.8rem;">
+            <i data-lucide="meh" style="color:var(--color-neu); width:14px; height:14px;"></i> Try Neutral Demo
+          </button>
+        </div>
+
+        <div class="input-wrapper">
+          <label for="text-input">Enter text content below</label>
+          <textarea id="text-input" placeholder="Type, paste reviews, or use the speech-to-text recorder to analyze emotional intent..."></textarea>
+          <div class="char-counter" id="char-count">0 characters</div>
+        </div>
+        
+        <div class="btn-group">
+          <div class="btn-row">
+            <button class="btn" id="record-btn" type="button">
+              <i data-lucide="mic"></i> Speech-to-Text
+            </button>
+            <button class="btn btn-secondary" id="clear-btn" type="button" title="Clear analyzer input">
+              <i data-lucide="rotate-ccw"></i> Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Highlighted Tokens Parse Section -->
+        <div class="highlight-panel">
+          <label>Linguistic Token Weightings</label>
+          <div class="highlight-box" id="highlight-box"></div>
+        </div>
+
+        <!-- Dynamic Tone Improver Suggestions -->
+        <div id="tone-improver" style="display: none;"></div>
+      </section>
+
+      <!-- Right Panel: Analytics & Gauge -->
+      <section class="card">
+        <h2 class="card-title">
+          <i data-lucide="activity"></i> Diagnostic Dashboard
+        </h2>
+        
+        <div class="sentiment-metrics-box">
+          <!-- Side-by-side Dial and Avatar -->
+          <div style="display: flex; gap: 2rem; align-items: center; justify-content: center; flex-wrap: wrap; width: 100%;">
+            
+            <!-- Gauge -->
+            <div class="gauge-wrapper">
+              <svg class="gauge-svg" viewBox="0 0 200 200">
+                <circle class="gauge-bg" cx="100" cy="100" r="80"></circle>
+                <circle class="gauge-progress" id="gauge-progress" cx="100" cy="100" r="80"></circle>
+              </svg>
+              <div class="gauge-content">
+                <div class="gauge-value" id="gauge-value">0.00</div>
+                <div class="gauge-label">Valence Index</div>
+              </div>
+            </div>
+
+            <!-- Morphing Emoji Face -->
+            <div class="emoji-avatar neu" id="emoji-avatar">
+              <svg viewBox="0 0 100 100" width="80" height="80">
+                <!-- Morphing eyes -->
+                <path id="svg-left-eye" class="face-path" d="M 37 45 A 3 3 0 1 1 37 44.9" fill="var(--color-neu)" />
+                <path id="svg-right-eye" class="face-path" d="M 63 45 A 3 3 0 1 1 63 44.9" fill="var(--color-neu)" />
+                <!-- Morphing mouth -->
+                <path id="svg-mouth" class="face-path" d="M 35 65 L 65 65" stroke="var(--color-neu)" />
+              </svg>
+            </div>
+
+          </div>
+
+          <span class="verdict-badge badge-neu" id="verdict-badge">Neutral</span>
+        </div>
+
+        <!-- Emotion Signal Distributions -->
+        <div>
+          <h3 class="emotions-panel-title">Primary Tone breakdown</h3>
+          <div class="emotions-list">
+            
+            <!-- Joy Row -->
+            <div class="emotion-row">
+              <div class="emotion-info">
+                <span class="emotion-name"><i data-lucide="laugh" style="width: 14px; height: 14px; color: var(--emotion-joy);"></i> Joy / Positive</span>
+                <span class="emotion-percent" id="emotion-joy-val">0%</span>
+              </div>
+              <div class="emotion-bar-bg">
+                <div class="emotion-bar-fill" id="emotion-joy-fill" style="background-color: var(--emotion-joy);"></div>
+              </div>
+            </div>
+
+            <!-- Sadness Row -->
+            <div class="emotion-row">
+              <div class="emotion-info">
+                <span class="emotion-name"><i data-lucide="frown" style="width: 14px; height: 14px; color: var(--emotion-sadness);"></i> Sadness / Regret</span>
+                <span class="emotion-percent" id="emotion-sadness-val">0%</span>
+              </div>
+              <div class="emotion-bar-bg">
+                <div class="emotion-bar-fill" id="emotion-sadness-fill" style="background-color: var(--emotion-sadness);"></div>
+              </div>
+            </div>
+
+            <!-- Anger Row -->
+            <div class="emotion-row">
+              <div class="emotion-info">
+                <span class="emotion-name"><i data-lucide="angry" style="width: 14px; height: 14px; color: var(--emotion-anger);"></i> Anger / Disgust</span>
+                <span class="emotion-percent" id="emotion-anger-val">0%</span>
+              </div>
+              <div class="emotion-bar-bg">
+                <div class="emotion-bar-fill" id="emotion-anger-fill" style="background-color: var(--emotion-anger);"></div>
+              </div>
+            </div>
+
+            <!-- Fear Row -->
+            <div class="emotion-row">
+              <div class="emotion-info">
+                <span class="emotion-name"><i data-lucide="shield-alert" style="width: 14px; height: 14px; color: var(--emotion-fear);"></i> Fear / Anxiety</span>
+                <span class="emotion-percent" id="emotion-fear-val">0%</span>
+              </div>
+              <div class="emotion-bar-bg">
+                <div class="emotion-bar-fill" id="emotion-fear-fill" style="background-color: var(--emotion-fear);"></div>
+              </div>
+            </div>
+
+            <!-- Surprise Row -->
+            <div class="emotion-row">
+              <div class="emotion-info">
+                <span class="emotion-name"><i data-lucide="surprise" style="width: 14px; height: 14px; color: var(--emotion-surprise);"></i> Surprise / Shock</span>
+                <span class="emotion-percent" id="emotion-surprise-val">0%</span>
+              </div>
+              <div class="emotion-bar-bg">
+                <div class="emotion-bar-fill" id="emotion-surprise-fill" style="background-color: var(--emotion-surprise);"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Dashboard Section: Token Breakdown & Dataset Trainer -->
+    <div class="bottom-grid">
+
+      <!-- Left Column: Word Frequency Weight Table -->
+      <section class="card">
+        <h2 class="card-title">
+          <i data-lucide="book-open"></i> Lexicon Vocabulary Manager
+        </h2>
+        <div class="lexicon-manager">
+          <p style="color:var(--text-secondary); font-size:0.875rem; margin-top:-0.5rem;">Modify sentiment vocabulary scores (-4 to +4) or add new slang keywords dynamically.</p>
+          
+          <div class="lexicon-row-split">
+            <div class="search-input-wrapper">
+              <i data-lucide="search"></i>
+              <input type="text" id="dict-search" placeholder="Search dictionary words...">
+            </div>
+            <button class="btn btn-secondary btn-danger" id="reset-dict-btn" style="height: 38px; font-size: 0.85rem;" title="Reset all changes back to defaults">
+              <i data-lucide="trash-2"></i> Reset Database
+            </button>
+          </div>
+
+          <!-- Dictionary scrollable list -->
+          <div class="lexicon-list" id="dict-list">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Add / edit dictionary form -->
+          <form class="lexicon-form" id="dict-form">
+            <h3 style="font-size: 0.95rem; font-weight:700;">Add or Update Keyword Map</h3>
+            <div class="form-inputs">
+              <div class="form-field">
+                <label for="dict-word">Word / Token</label>
+                <input type="text" id="dict-word" placeholder="e.g. awesome-sauce" required>
+              </div>
+              <div style="display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap;">
+                <div class="form-field" style="flex-grow: 1;">
+                  <label for="dict-score">Valence Score (-4 to +4)</label>
+                  <select id="dict-score">
+                    <option value="4">+4 (Highly Positive)</option>
+                    <option value="3">+3 (Positive)</option>
+                    <option value="2" selected>+2 (Moderately Positive)</option>
+                    <option value="1">+1 (Slightly Positive)</option>
+                    <option value="0">0 (Neutralize Word)</option>
+                    <option value="-1">-1 (Slightly Negative)</option>
+                    <option value="-2">-2 (Moderately Negative)</option>
+                    <option value="-3">-3 (Negative)</option>
+                    <option value="-4">-4 (Highly Negative)</option>
+                  </select>
+                </div>
+                <button class="btn" type="submit" style="padding: 0.5rem 1.2rem; height: 38px;">
+                  <i data-lucide="plus"></i> Add Mapping
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Column: Recent Checks History Log -->
+      <section class="card">
+        <h2 class="card-title">
+          <i data-lucide="history"></i> Analysis History Log
+          <button class="btn btn-secondary btn-danger" id="clear-history-btn" style="margin-left: auto; padding: 0.3rem 0.75rem; font-size: 0.75rem;">
+            <i data-lucide="trash"></i> Clear Log
+          </button>
+        </h2>
+        <p style="color:var(--text-secondary); font-size:0.875rem; margin-top:-0.5rem;">Previous analysis entries cached on your client system for quick retrieval.</p>
+        
+        <div class="history-list" id="history-list">
+          <!-- Loaded dynamically -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Batch Upload Section -->
+    <section class="card">
+      <h2 class="card-title">
+        <i data-lucide="layers"></i> Document Batch Processor
+      </h2>
+      <p style="color:var(--text-secondary); font-size:0.875rem; margin-top:-0.5rem;">Drag and drop clean text files (.txt with one string per line) or sheet documents (.csv containing content fields) to evaluate large lists of texts instantaneously.</p>
+      
+      <!-- Drag & Drop Zone -->
+      <div class="drag-drop-zone" id="drop-zone">
+        <i data-lucide="upload-cloud" style="width: 48px; height: 48px;"></i>
+        <h3>Drag & Drop file here, or click to browse files</h3>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">Supports plain text (line separated) or CSV sheets with 'text', 'message', or 'comment' headers</p>
+        <input type="file" id="file-input" accept=".txt,.csv" style="display:none;">
+      </div>
+
+      <!-- Batch predictions output (initially hidden) -->
+      <div id="batch-results-container" style="display:none; flex-direction:column; gap:1.25rem;">
+        
+        <!-- Batch stats summary grid -->
+        <div class="batch-summary-stats">
+          <div class="batch-stat-card" style="border-top: 3px solid var(--accent-secondary);">
+            <div class="batch-stat-num" id="batch-total">0</div>
+            <div class="batch-stat-label">Total Rows</div>
+          </div>
+          <div class="batch-stat-card" style="border-top: 3px solid var(--color-pos);">
+            <div class="batch-stat-num" id="batch-pos-pct" style="color: var(--color-pos);">0%</div>
+            <div class="batch-stat-label">Positive Ratio</div>
+          </div>
+          <div class="batch-stat-card" style="border-top: 3px solid var(--color-neg);">
+            <div class="batch-stat-num" id="batch-neg-pct" style="color: var(--color-neg);">0%</div>
+            <div class="batch-stat-label">Negative Ratio</div>
+          </div>
+          <div class="batch-stat-card" style="border-top: 3px solid var(--color-neu);">
+            <div class="batch-stat-num" id="batch-neu-pct" style="color: var(--color-neu);">0%</div>
+            <div class="batch-stat-label">Neutral Ratio</div>
+          </div>
+        </div>
+
+        <!-- Batch report and exports -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 0.5rem;">
+          <h3 style="font-size:1.1rem; font-weight:600; color:var(--text-primary);">Classification Report</h3>
+          <button class="btn btn-success" id="download-batch-btn">
+            <i data-lucide="download"></i> Export Classification (CSV)
+          </button>
+        </div>
+        
+        <!-- Results Table -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 80px;">Index</th>
+                <th>Content Sample</th>
+                <th>Verdict</th>
+                <th>Valence Score</th>
+              </tr>
+            </thead>
+            <tbody id="batch-results-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p>&copy; 2026 Aura NLP Intelligence. Handcrafted with Vanilla JS & HSL CSS tokens.</p>
+    </footer>
+
+  </div>
+
+  <!-- Load script files -->
+  <script src="sentiment_lexicon.js"></script>
+  <script src="script.js"></script>
+  <!-- Initialize icons -->
+  <script>
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons({ attrs: { class: 'lucide' } });
+    }
+  </script>
+</body>
+</html>
